@@ -1,0 +1,92 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Tommy’s Training Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#142c25;font:15px system-ui}main,header,nav{max-width:1020px;margin:auto;padding:18px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{color:white;padding-block:24px}h1,h2,p{margin:0}h1{font-size:clamp(19px,3vw,28px);letter-spacing:-.8px}h2{font-size:18px;letter-spacing:-.4px}section,dialog,article{background:white;border:1px solid #dce5df;border-radius:17px;padding:20px;min-width:0}section,.grid,details{margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.two{grid-template-columns:1fr 1fr}.grid section{margin:0}button,input,select{font:inherit;border-radius:10px;border:1px solid #cedbd4;padding:10px;background:white;color:inherit;min-width:0;max-width:100%}button{cursor:pointer;font-weight:650;color:#076143}button:hover{filter:brightness(.94)}.green,nav .on{background:#006443;color:white;border-color:transparent}input,select{display:block;width:100%;margin-top:5px;font-size:16px}label,small,summary{color:#516a60;font-weight:550;font-size:13px}label{display:block;margin:12px 0}strong{font-size:26px;display:block;letter-spacing:-1px}.stat{text-align:left;background:#fff;padding:16px;border-radius:16px;border-color:#dce5df}.stat span{color:#008256;float:right}nav{position:fixed;bottom:0;left:0;right:0;background:white;padding:9px 16px;border-top:1px solid #dde7e1;z-index:2}nav button{flex:1;border:none}main{padding-bottom:95px}.chart{display:flex;height:185px;gap:5px;align-items:stretch;margin-top:20px}.chart button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;padding:4px 0;border:0;font-size:12px;gap:5px}.chart i{background:#71bea0;width:66%;border-radius:6px 6px 2px 2px}.chart .active{background:#edf7ef}.active i{background:#006443}.line{border-top:1px solid #e4ebe7;padding:13px 0;margin-top:10px}.muted{background:#e6f5ec;color:#005839;padding:12px;border-radius:12px;margin-top:14px}.test{display:grid;grid-template-columns:2fr repeat(3,1fr) auto;align-items:center;gap:6px;overflow-wrap:anywhere}.test button:first-child{text-align:left;padding-left:0;border:0}dialog{width:min(400px,94vw);color:inherit}dialog::backdrop{background:#00251f88}summary{cursor:pointer;font-size:15px;padding:10px 0}details{padding:4px 12px;border:1px solid #dae5de;border-radius:12px}p{margin-top:9px;line-height:1.55}b{overflow-wrap:anywhere}.red{color:#a83232}.row>*{min-width:0}.row label{flex:1}#date{width:auto;margin:0;color:#073b2b}svg{vertical-align:middle;margin-right:8px}
+@media(max-width:700px){.two{grid-template-columns:1fr}.grid{gap:7px}section,main,header{padding:13px}main{padding-bottom:90px}.stat{padding:10px 7px;font-size:13px}strong{font-size:21px}small{font-size:12px}.test{grid-template-columns:repeat(3,1fr) auto}.test button:first-child{grid-column:1/-1;padding:0}.test button{font-size:14px}.row label{min-width:110px}}
+</style>
+<div style="background:#003e30"><header><h1><svg width="30" height="28" viewBox="0 0 30 28"><path d="M0 15H7L12 3L18 25L23 15H30" fill="none" stroke="#86edb9" stroke-width="3"/></svg>Tommy’s Training Dashboard</h1><input aria-label="Selected date" type=date id=date></header></div>
+<main></main><nav><button onclick="page(0)">Dashboard</button><button onclick="page(1)">Log</button></nav>
+<dialog id="verify"><h2></h2><p></p><div class="row line"><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button type="button" class="red"></button></div></dialog><dialog id="editor"><form id=popup></form></dialog>
+<script>
+function ask(action,message,yes){
+ const v=$('#verify'),ok=v.querySelector('.red')
+ v.querySelector('h2').textContent=action+'?'
+ v.querySelector('p').textContent=message
+ ok.textContent=action
+ ok.onclick=()=>{v.close();yes()}
+ v.showModal()
+}
+function removeEntry(id){
+ const r=by(id);if(!r)return
+ const label=r.k==='test'?r.name+' and all its results':(r.name||by(r.t)?.name||'Daily check-in')+' · '+fmt(r.d)
+ ask('Delete',label,()=>save(db.filter(x=>x.id!==id&&x.t!==id)))
+}
+function transfer(){
+let f=$('#popup')
+f.innerHTML='<h2>Transfer history</h2><p>Copy your history below. On the other device, paste it here to restore it.</p><textarea aria-label="History" style="width:100%;height:120px;margin:14px 0" spellcheck=false></textarea><div class=row><button type=button id=copy>Copy</button><button type=button onclick="modal.close()">Close</button><button class=green>Restore</button></div>'
+let box=f.querySelector('textarea');box.value=db.length?JSON.stringify(db):''
+$('#copy').onclick=()=>{box.select();if(document.execCommand('copy'))$('#copy').textContent='Copied'}
+f.onsubmit=e=>{
+e.preventDefault()
+try{
+let a=JSON.parse(box.value),ids=new Set(),testIDs=new Set(),num=x=>typeof x==='string'&&/^-?[0-9]+([.][0-9]+)?([eE][+-]?[0-9]+)?$/.test(x)&&Number.isFinite(+x)
+if(!Array.isArray(a)||!a.length)throw Error()
+for(let r of a){
+if(!r||!Object.values(r).every(v=>typeof v==='string')||!/^[a-f0-9-]{36}$/.test(r.id)||ids.has(r.id))throw Error()
+ids.add(r.id)
+if(r.k==='test'){if(!r.name||!r.unit||r.pr&&!num(r.pr))throw Error();testIDs.add(r.id)}
+else if(!/^\d{4}-\d\d-\d\d$/.test(r.d)||shift(r.d,0)!==r.d)throw Error()
+if(r.k!=='result'&&r.t||r.k!=='session'&&r.min)throw Error()
+if(!(r.k==='test'||r.k==='result'&&num(r.value)||r.k==='well'&&[r.sleep,r.energy,r.sore].every(num)||r.k==='session'&&r.name&&num(r.min)&&num(r.rpe)))throw Error()
+}
+if(a.some(r=>r.k==='result'&&!testIDs.has(r.t)))throw Error()
+ask('Restore','Replace current history with this backup?',()=>save(a))
+}catch{alert('Paste a complete Training Log backup.')}
+}
+modal.showModal()
+}
+const $=s=>document.querySelector(s),main=$('main'),modal=$('#editor'),dt=$('#date'),key='tommyTraining1',iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),shift=(s,n)=>{let d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},fmt=s=>new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),sum=a=>a.reduce((x,y)=>x+y,0),load=r=>r.min*r.rpe,uid=()=>crypto.randomUUID()
+let db=JSON.parse(localStorage.getItem(key)||'[]'),log=false,range='All time',filter='',from='',to=''
+dt.value=iso(new Date);dt.onchange=()=>{dt.value ||=iso(new Date);render()}
+function page(n){log=n;render();scrollTo(0,0)}
+function save(a){try{localStorage.setItem(key,JSON.stringify(a))}catch{alert('Storage unavailable. Your change was not saved.');return}db=a;modal.close();render()}
+const by=id=>db.find(r=>r.id===id),tests=()=>db.filter(r=>r.k==='test'),historyFor=(t,d)=>db.filter(r=>r.t===t.id&&r.d<=d).sort((a,b)=>a.d.localeCompare(b.d)),best=(t,h)=>{let a=h.map(r=>+r.value);if(t.pr)a.push(+t.pr);return a.length?(t.direction==='Lower'?Math.min:Math.max)(...a):'—'}
+function clock(v){if(v==null||v==='')return '';let m=Math.round(Number(v)*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
+function sleepInputs(value){
+let [h='',m='']=clock(value).split(':')
+return `<div><small>Sleep</small><div style="display:flex;align-items:center;gap:9px;font-size:22px"><input aria-label="Sleep hours" name="hh" inputmode="numeric" maxlength="2" placeholder="0" required value="${h}" onfocus="this.select()" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value.length===2||+this.value>2)this.nextElementSibling.focus()" style="text-align:center">:<input aria-label="Sleep minutes" name="mm" inputmode="numeric" maxlength="2" placeholder="00" value="${m}" onfocus="this.select()" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="text-align:center"></div></div>`
+}
+function parseSleep(v){let m=v.trim().match(/^([0-9]{1,2})(?::([0-5][0-9]))?$/);if(!m)return null;let minutes=60*Number(m[1])+Number(m[2]||0);return minutes>1440?null:String(minutes/60)}
+function field(label,name,value='',type='text',attrs=''){return '<label>'+label+'<input required type="'+type+'" name="'+name+'" value="'+esc(value)+'" '+attrs+'></label>'}
+function edit(k,id='',t=''){
+let r=by(id)||{d:dt.value,t},test=k==='test',w=k==='well',s=k==='session',title=test?'Test settings':w?'Daily check-in':s?'Training session':esc(by(r.t).name)+' · '+esc(by(r.t).unit)
+let f=$('#popup')
+f.innerHTML='<div class=row><h2>'+title+'</h2><button type=button onclick="modal.close()">Close</button></div>'+(test?field('Test name','name',r.name)+field('Unit','unit',r.unit)+'<label>Better result<select name=direction><option>Higher</option><option '+(r.direction==='Lower'?'selected':'')+'>Lower</option></select></label><label>Historical PR (optional)<input type=number step=any name=pr value="'+esc(r.pr)+'"></label>': '')+(!test||!id?field('Date','d',r.d,'date'):'')+(w?sleepInputs(r.sleep)+field('Soreness (1–10)','sore',r.sore,'number','min=1 max=10')+field('Energy (1–5)','energy',r.energy,'number','min=1 max=5'):s?sessionFields(r):test&&id?'':field(test?'Initial result':'Result','value',r.value,'number','step=any'))+'<div class=row>'+(id?'<button type=button class=red id=del>Delete</button>':'')+'<button class=green>Save</button></div>'
+if(id)$('#del').onclick=()=>removeEntry(id)
+if(s)calc(f)
+f.onsubmit=e=>{e.preventDefault();let a=Object.fromEntries(new FormData(f));if([a.name,a.unit].some(x=>x!==undefined&&!x.trim()))return alert('Please enter a name and unit where shown.')
+if(w){a.sleep=parseSleep(a.hh+':'+a.mm.padStart(2,'0'));delete a.hh;delete a.mm;if(a.sleep===null)return alert('Enter a valid duration (0:00–24:00).')}let item={...r,...a,id:id||uid(),k},next=db.slice()
+if(w&&next.some(x=>x.k==='well'&&x.d===a.d&&x.id!==id))return alert('This date already has a check-in. Edit it in Log.')
+if(test){delete item.d;delete item.value;if(!id)next.push({k:'result',t:item.id,d:a.d,value:a.value,id:uid()})}
+if(id)next[next.findIndex(x=>x.id===id)]=item;else next.push(item)
+if(a.d)dt.value=a.d;save(next)}
+modal.showModal()}
+function sessionFields(r){return field('Training type','name',r.name,'text','placeholder="Lifting, boxing, running…"')+'<div class=row>'+field('Duration (min)','min',r.min,'number','min=1 placeholder="60"')+field('Session RPE','rpe',r.rpe,'number','min=1 max=10 step=0.5 placeholder="1–10"')+'</div><div class="row muted"><b data-load>0 AU</b>'+(r.id?'':'<button class=green>+ Add session</button>')+'</div>'}
+function calc(f){f.oninput=()=>f.querySelector('[data-load]').textContent=(load(Object.fromEntries(new FormData(f)))||0)+' AU';f.oninput()}
+function move(n){dt.value=shift(dt.value,n);render()}
+function render(){
+document.querySelectorAll('nav button').forEach((b,i)=>b.className=i==log?'on':'')
+let d=dt.value,start=shift(d,-((new Date(d+'T12:00').getDay()+6)%7)),days=Array.from({length:7},(_,i)=>shift(start,i)),w=db.find(x=>x.k==='well'&&x.d===d)||{},loads=days.map(day=>sum(db.filter(x=>x.k==='session'&&x.d===day).map(load)))
+if(log)return journal(start,d)
+main.innerHTML='<div class=row style="margin-bottom:12px"><h2>Daily check-in</h2><small>'+fmt(d)+'</small></div><div class=grid>'+[['Sleep','sleep',''],['Soreness','sore',' / 10'],['Energy','energy',' / 5']].map(([name,k,u])=>'<button class=stat onclick="edit(\'well\',\''+(w.id||'')+'\')"><span>✎</span>'+name+'<strong>'+(k==='sleep'?(clock(w.sleep)||'—'):(w[k]??'—'))+'<small>'+u+'</small></strong></button>').join('')+'</div><div class="grid two"><section><div class=row><h2>Daily training load</h2><div><button aria-label="Previous week" onclick="move(-7)">‹</button> <button aria-label="Next week" onclick="move(7)">›</button></div></div><strong>'+sum(loads)+' AU</strong><small>Week of '+fmt(start)+'</small><div class=chart>'+loads.map((n,i)=>'<button class="'+(days[i]===d?'active':'')+'" onclick="move('+(i-days.indexOf(d))+')">'+n+'<i style="height:'+Math.max(2,130*n/Math.max(1,...loads))+'px"></i>'+'Mon Tue Wed Thu Fri Sat Sun'.split(' ')[i]+'</button>').join('')+'</div></section><section><h2>Log training load</h2><small>'+fmt(d)+'</small><form id=session>'+sessionFields({})+'</form></section></div><section><div class=row><h2>Performance testing</h2><button onclick="edit(\'test\')">+ Add test</button></div>'+ (tests().map(t=>{let h=historyFor(t,d);return '<div class="line test"><button onclick="edit(\'test\',\''+t.id+'\')">'+esc(t.name)+' ('+esc(t.unit)+') ✎</button>'+[h.at(-1)?.value,h.at(-2)?.value,best(t,h)].map((x,i)=>'<div><small>'+['Latest','Previous','Best'][i]+'</small><br><b>'+(x??'—')+'</b></div>').join('')+'<button class=green onclick="edit(\'result\',\'\',\''+t.id+'\')">+ Result</button></div>'}).join('')||'<p>Add your first test to track results and personal bests.</p>')+'</section><small>Saved on this device only · Export your history from Log</small>'
+let f=$('#session');calc(f);f.onsubmit=e=>{e.preventDefault();let a=Object.fromEntries(new FormData(f));if(a.name.trim())save([...db,{...a,d,k:'session',id:uid()}]);else alert('Enter a training type.')}}
+function journal(start,d){
+let matches=r=>r.k!=='test'&&(!filter||(r.k==='session'?'Session · '+r.name:r.k==='result'?'Test · '+by(r.t).name:'Wellness')===filter)&&(range==='All time'||(range==='Week'?r.d>=start&&r.d<=shift(start,6):range==='Custom'?(!from||r.d>=from)&&(!to||r.d<=to):r.d.startsWith(d.slice(0,range==='Month'?7:4))))
+let rows=db.filter(matches).sort((a,b)=>b.d.localeCompare(a.d)),ss=rows.filter(r=>r.k==='session'),ww=rows.filter(r=>r.k==='well'),avg=k=>ww.length?(sum(ww.map(r=>+r[k]))/ww.length).toFixed(1):'—'
+let prs=rows.filter(r=>{if(!r.t)return false;let t=by(r.t),h=historyFor(t,r.d),prev=best(t,h.slice(0,h.indexOf(r)));return prev!=='—'&&(t.direction==='Lower'?+r.value<prev:+r.value>prev)})
+let options=(a,v)=>a.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')
+let filters=[...new Set(['Wellness',...tests().map(x=>'Test · '+x.name),...db.filter(x=>x.k==='session').map(x=>'Session · '+x.name)])]
+if(filter&&!filters.includes(filter)){filter='';return render()}
+main.innerHTML='<section><div class=row><h2>Training log</h2><button id=csv>Export CSV</button></div><div class=row><label>Period<select onchange="range=this.value;render()">'+options(['All time','Week','Month','Year','Custom'],range)+'</select></label><label>Show<select onchange="filter=this.value;render()"><option value="">All entries</option>'+options(filters,filter)+'</select></label></div>'+(range==='Custom'?'<div class=row><label>From<input type=date value="'+from+'" onchange="from=this.value;render()"></label><label>To<input type=date value="'+to+'" onchange="to=this.value;render()"></label></div>':'')+'<div class=muted><strong>'+sum(ss.map(load))+' AU</strong>'+ss.length+' sessions · '+sum(ss.map(r=>+r.min))+' min · '+prs.length+' new PRs<p>Avg sleep '+(ww.length?clock(sum(ww.map(r=>+r.sleep))/ww.length):'—')+' · Soreness '+avg('sore')+'/10 · Energy '+avg('energy')+'/5</p></div></section><section>' +([...new Set(rows.map(x=>x.d))].map(day=>{let a=rows.filter(x=>x.d===day);return '<details><summary>'+fmt(day)+' · '+sum(a.filter(x=>x.k==='session').map(load))+' AU</summary>'+a.map(r=>'<div class="row line"><b>'+(r.t?esc(by(r.t).name)+' · '+r.value+' '+esc(by(r.t).unit)+(prs.includes(r)?' ★ PR':''):r.min?esc(r.name)+' · '+r.min+' min × '+r.rpe+' RPE · '+load(r)+' AU':'Sleep '+clock(r.sleep)+' · Soreness '+r.sore+'/10 · Energy '+r.energy+'/5')+'</b><button onclick="edit(\''+r.k+'\',\''+r.id+'\')">Edit</button><button class=red onclick="removeEntry(\''+r.id+'\')">Delete</button></div>').join('')+'</details>'}).join('')||'No entries for this selection.')+'</section><button onclick="transfer()">Transfer history</button>'
+$('#csv').onclick=()=>{let data=[['Date','Type','Name','Minutes','RPE','AU','Sleep (h:mm)','Soreness','Energy','Result','Unit','Better','Historical PR'],...rows.map(r=>[r.d,r.k,r.name||by(r.t)?.name,r.min,r.rpe,r.min?load(r):'',clock(r.sleep),r.sore,r.energy,r.value,by(r.t)?.unit,by(r.t)?.direction,by(r.t)?.pr])],a=document.createElement('a');let csv=data.map(line=>line.map(x=>'"'+String(x??'').replace(/^([=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n');if(window.TrainingFiles)return TrainingFiles.exportCSV(csv);a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='TrainingLog.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}}
+render()
+</script></html>

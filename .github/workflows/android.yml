@@ -1,0 +1,23 @@
+name: Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: bash build.sh
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      - if: hashFiles('build/TrainingLog.apk') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.3.$GITHUB_RUN_NUMBER" build/TrainingLog.apk --target "$GITHUB_SHA" --generate-notes

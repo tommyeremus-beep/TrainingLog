@@ -3,7 +3,7 @@ set -euo pipefail
 export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
 jar="$ANDROID_HOME/platforms/android-35/android.jar"
 mkdir -p build/{classes,dex}
-javac -source 8 -target 8 -bootclasspath "$jar" -d build/classes android/Main.java
+javac -source 8 -target 8 -bootclasspath "$jar:$ANDROID_HOME/build-tools/35.0.0/core-lambda-stubs.jar" -d build/classes android/Main.java
 d8 --lib "$jar" --min-api 26 --output build/dex build/classes/com/tommy/traininglog/*.class
 aapt2 compile --dir android/res -o build/res.zip
 aapt2 link -I "$jar" --manifest android/AndroidManifest.xml --version-code "${GITHUB_RUN_NUMBER:-1}" --version-name "1.3.${GITHUB_RUN_NUMBER:-1}" -A docs -o build/raw.apk build/res.zip

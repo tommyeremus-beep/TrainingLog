@@ -3,13 +3,19 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#142c25;font:15px system-ui}main,header,nav{max-width:1020px;margin:auto;padding:18px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{color:white;padding-block:24px}h1,h2,p{margin:0}h1{font-size:clamp(19px,3vw,28px);letter-spacing:-.8px}h2{font-size:18px;letter-spacing:-.4px}section,dialog,article{background:white;border:1px solid #dce5df;border-radius:17px;padding:20px;min-width:0}section,.grid,details{margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.two{grid-template-columns:1fr 1fr}.grid section{margin:0}button,input,select{font:inherit;border-radius:10px;border:1px solid #cedbd4;padding:10px;background:white;color:inherit;min-width:0;max-width:100%}button{cursor:pointer;font-weight:650;color:#076143}button:hover{filter:brightness(.94)}.green,nav .on{background:#006443;color:white;border-color:transparent}input,select{display:block;width:100%;margin-top:5px;font-size:16px}label,small,summary{color:#516a60;font-weight:550;font-size:13px}label{display:block;margin:12px 0}strong{font-size:26px;display:block;letter-spacing:-1px}.stat{text-align:left;background:#fff;padding:16px;border-radius:16px;border-color:#dce5df}.stat span{color:#008256;float:right}nav{position:fixed;bottom:0;left:0;right:0;background:white;padding:9px 16px;border-top:1px solid #dde7e1;z-index:2}nav button{flex:1;border:none}main{padding-bottom:95px}.chart{display:flex;height:185px;gap:5px;align-items:stretch;margin-top:20px}.chart button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;padding:4px 0;border:0;font-size:12px;gap:5px}.chart i{background:#71bea0;width:66%;border-radius:6px 6px 2px 2px}.chart .active{background:#edf7ef}.active i{background:#006443}.line{border-top:1px solid #e4ebe7;padding:13px 0;margin-top:10px}.muted{background:#e6f5ec;color:#005839;padding:12px;border-radius:12px;margin-top:14px}.test{display:grid;grid-template-columns:2fr repeat(3,1fr) auto;align-items:center;gap:6px;overflow-wrap:anywhere}.test button:first-child{text-align:left;padding-left:0;border:0}dialog{width:min(400px,94vw);color:inherit}dialog::backdrop{background:#00251f88}summary{cursor:pointer;font-size:15px;padding:10px 0}details{padding:4px 12px;border:1px solid #dae5de;border-radius:12px}p{margin-top:9px;line-height:1.55}b{overflow-wrap:anywhere}.red{color:#a83232}.row>*{min-width:0}.row label{flex:1}#date{width:auto;margin:0;color:#073b2b}svg{vertical-align:middle;margin-right:8px}
 @media(max-width:700px){.two{grid-template-columns:1fr}.grid{gap:7px}section,main,header{padding:13px}main{padding-bottom:90px}.stat{padding:10px 7px;font-size:13px}strong{font-size:21px}small{font-size:12px}.test{grid-template-columns:repeat(3,1fr) auto}.test button:first-child{grid-column:1/-1;padding:0}.test button{font-size:14px}.row label{min-width:110px}}
 header h1{overflow-wrap:anywhere;min-width:0}
-header input, #athlete, #athlete option{background:#fff;color:#142c25;color-scheme:light}
-.athleteBox{display:flex;align-items:center;position:relative;width:clamp(120px,38vw,192px);margin-top:5px;padding:10px;min-height:44px;border-radius:10px;background:white;color:#142c25;font-size:16px;font-weight:650;gap:8px}
-.athleteBox:focus-within{outline:2px solid #86edb9;outline-offset:2px}
-#currentAthlete{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#athlete{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+header .controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(153px,1fr);gap:12px;width:min(100%,375px)}
+.controls label{margin:0;color:#fff;font-size:13px}
+#date,#athlete{display:flex;align-items:center;width:100%;height:44px;margin:5px 0 0;background:white;color:#073b2b;color-scheme:light;font-size:16px;padding:0 10px}
+#athlete{justify-content:space-between;gap:8px}
+#currentAthlete{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#athlete:after{content:"";width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-right:3px}
+#people{display:grid;gap:8px;margin:16px 0}
+#people button{text-align:left;overflow-wrap:anywhere;min-height:44px}
+#people [aria-current=true]{background:#e3f7ed;border-color:#076143}
+@media(max-width:700px){header .controls{width:100%;margin:6px 0 3px}}
+@media(max-width:335px){header .controls{grid-template-columns:1fr}}
 </style>
-<div style="background:#003e30"><header><h1><svg width="30" height="28" viewBox="0 0 30 28"><path d="M0 15H7L12 3L18 25L23 15H30" fill="none" stroke="#86edb9" stroke-width="3"/></svg><span id="heading">Tommy’s Training Dashboard</span></h1><label style="color:white">Athlete <span class="athleteBox"><span aria-hidden="true" id="currentAthlete">Tommy</span><span aria-hidden="true">▼</span><select id="athlete" aria-label="Athlete"></select></span></label><input aria-label="Selected date" type=date id=date><button hidden id="installApp">Install app</button></header>
+<div style="background:#003e30"><header><h1><svg width="30" height="28" viewBox="0 0 30 28"><path d="M0 15H7L12 3L18 25L23 15H30" fill="none" stroke="#86edb9" stroke-width="3"/></svg><span id="heading">Tommy’s Training Dashboard</span></h1><div class="controls"><label>Athlete<button id="athlete" type="button" aria-haspopup="dialog"><span id="currentAthlete">Tommy</span></button></label><label>Date<input aria-label="Selected date" type=date id=date></label></div><button hidden id="installApp">Install app</button></header>
 <script>
 if(!window.TrainingFiles && 'serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js').catch(console.error)
@@ -26,7 +32,7 @@ if(!window.TrainingFiles && 'serviceWorker' in navigator){
 }
 </script></div>
 <main></main><nav><button onclick="page(0)">Dashboard</button><button onclick="page(1)">Log</button></nav>
-<dialog id="verify"><h2></h2><p></p><div class="row line"><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button type="button" class="red"></button></div></dialog><dialog id="editor"><form id=popup></form></dialog>
+<dialog id="switcher" aria-labelledby="switchTitle"><div class="row"><h2 id="switchTitle">Switch athlete</h2><button id="closeList">Close</button></div><div id="people"></div><button class="green" id="newAthlete">+ Add athlete</button></dialog><dialog id="verify"><h2></h2><p></p><div class="row line"><button type="button" onclick="this.closest('dialog').close()">Cancel</button><button type="button" class="red"></button></div></dialog><dialog id="editor"><form id=popup></form></dialog>
 <script>
 function ask(action,message,yes){
  const v=$('#verify'),ok=v.querySelector('.red')
@@ -76,18 +82,32 @@ function choose(id){
  const records=JSON.parse(localStorage.getItem(person.id)||'[]')
  key=person.id
  db=records
- picker.replaceChildren(...people.map(p=>new Option(p.name,p.id)),new Option('+ Add athlete','add'))
- picker.value=key
+
  $('#currentAthlete').textContent=person.name
  document.title=$('#heading').textContent=person.name+'’s Training Dashboard'
  range='All time'
  filter=from=to=''
  render()
 }
-picker.onchange=()=>{
- const id=picker.value
- picker.value=key
- if(id!=='add')return choose(id)
+const switcher=$('#switcher')
+picker.onclick=()=>{
+ const list=$('#people')
+ list.replaceChildren()
+ for(const person of roster()){
+  const button=document.createElement('button')
+  button.textContent=person.name
+  if(person.id===key){
+   button.setAttribute('aria-current','true')
+   button.textContent+='  ✓'
+  }
+  button.onclick=()=>{switcher.close();if(person.id!==key)choose(person.id)}
+  list.append(button)
+ }
+ switcher.showModal()
+}
+$('#closeList').onclick=()=>switcher.close()
+$('#newAthlete').onclick=()=>{
+ switcher.close()
  const form=$('#popup')
  form.innerHTML='<h2>Add athlete</h2><label>Athlete name<input required maxlength="60" autofocus autocomplete="off"></label><p role="alert"></p><div class=row><button type=button>Cancel</button><button class=green>Add athlete</button></div>'
  form.querySelector('button').onclick=()=>modal.close()

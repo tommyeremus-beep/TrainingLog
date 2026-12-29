@@ -4,9 +4,12 @@
 @media(max-width:700px){.two{grid-template-columns:1fr}.grid{gap:7px}section,main,header{padding:13px}main{padding-bottom:90px}.stat{padding:10px 7px;font-size:13px}strong{font-size:21px}small{font-size:12px}.test{grid-template-columns:repeat(3,1fr) auto}.test button:first-child{grid-column:1/-1;padding:0}.test button{font-size:14px}.row label{min-width:110px}}
 header h1{overflow-wrap:anywhere;min-width:0}
 header input, #athlete, #athlete option{background:#fff;color:#142c25;color-scheme:light}
-#athlete{width:12rem;font-weight:600}
+.athleteBox{display:flex;align-items:center;position:relative;width:clamp(120px,38vw,192px);margin-top:5px;padding:10px;min-height:44px;border-radius:10px;background:white;color:#142c25;font-size:16px;font-weight:650;gap:8px}
+.athleteBox:focus-within{outline:2px solid #86edb9;outline-offset:2px}
+#currentAthlete{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#athlete{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 </style>
-<div style="background:#003e30"><header><h1><svg width="30" height="28" viewBox="0 0 30 28"><path d="M0 15H7L12 3L18 25L23 15H30" fill="none" stroke="#86edb9" stroke-width="3"/></svg><span id="heading">Tommy’s Training Dashboard</span></h1><label style="color:white">Athlete <select id="athlete" style="max-width:65vw"></select></label><input aria-label="Selected date" type=date id=date><button hidden id="installApp">Install app</button></header>
+<div style="background:#003e30"><header><h1><svg width="30" height="28" viewBox="0 0 30 28"><path d="M0 15H7L12 3L18 25L23 15H30" fill="none" stroke="#86edb9" stroke-width="3"/></svg><span id="heading">Tommy’s Training Dashboard</span></h1><label style="color:white">Athlete <span class="athleteBox"><span aria-hidden="true" id="currentAthlete">Tommy</span><span aria-hidden="true">▼</span><select id="athlete" aria-label="Athlete"></select></span></label><input aria-label="Selected date" type=date id=date><button hidden id="installApp">Install app</button></header>
 <script>
 if(!window.TrainingFiles && 'serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js').catch(console.error)
@@ -75,6 +78,7 @@ function choose(id){
  db=records
  picker.replaceChildren(...people.map(p=>new Option(p.name,p.id)),new Option('+ Add athlete','add'))
  picker.value=key
+ $('#currentAthlete').textContent=person.name
  document.title=$('#heading').textContent=person.name+'’s Training Dashboard'
  range='All time'
  filter=from=to=''
